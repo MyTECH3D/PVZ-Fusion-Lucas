@@ -168,6 +168,10 @@ noscript{position:absolute;inset:0;display:grid;place-items:center;background:#0
 }
 #note:not([hidden]){font:12px system-ui;max-width:93%;line-height:1.25;color:#b8c9ab}
 @media(max-height:500px){#boot{gap:5px;padding:8px}.brand .sub{margin-top:4px}#note:not([hidden]){font-size:10px}}
+#prog:not([hidden]){position:static!important;width:min(520px,95%)!important;height:auto!important;overflow:visible;clip-path:none;opacity:1;pointer-events:auto}
+#online-only{color:#d8e7ce;background:#253720;border:1px solid #6c9257;padding:7px 11px;border-radius:8px;font:12px system-ui;cursor:pointer}
+#boot{overflow:auto}
+@media(max-height:500px){#boot .brand{max-width:78%}#play{padding:7px 21px;margin:0}#boot .progress{gap:3px}#boot .credits{display:none}}
 @media(prefers-reduced-motion:reduce){
   .lucas-portrait{transition:none}
 }
@@ -178,7 +182,7 @@ noscript{position:absolute;inset:0;display:grid;place-items:center;background:#0
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="PVZ Fusión">
 <style>html,body{overscroll-behavior:none} @media(display-mode:standalone){body{margin:0} #stage{max-width:100vw;max-height:100dvh}}</style>
-<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(console.warn)};</script>
+<script>if('serviceWorker' in navigator){window.offlineRegistration=navigator.serviceWorker.register('./sw.js').catch(e=>{console.warn(e);return null})}</script>
 </head>
 <body>
 <div id="stage">
@@ -202,6 +206,7 @@ noscript{position:absolute;inset:0;display:grid;place-items:center;background:#0
     </div>
 
     <button id="play" hidden>Jugar</button>
+    <button id="online-only" type="button" hidden>Jugar sin preparar modo offline</button>
 
     <div id="note" hidden></div>
 
@@ -401,6 +406,7 @@ function instrumentFrameworkES6(code){
   const mobileProfile = ['pc','celular','tablet'].includes(forcedProfile) ? forcedProfile :
     touchDevice ? (Math.min(screen.width,screen.height)<600?'celular':'tablet') : 'pc';
   const lowMemory = mobileProfile !== 'pc';
+  const experimentalMount=lowMemory && paramsMobile.get('montaje')==='experimental';
   const stageKey = 'fusion-loader-test-stage-v1';
   let previousStage = '';
   try { previousStage = localStorage.getItem(stageKey) || ''; } catch (_) {}
@@ -436,7 +442,73 @@ function instrumentFrameworkES6(code){
     }
   }
 
+  const BUILD_CACHE='pvz-lucas-build-30662c8', SHELL_CACHE='pvz-lucas-shell-v2';
+  const rootURL=new URL('./',location.href);
+  const readyURL=new URL('__offline_ready_v2__',rootURL).href;
+  let preparingOffline=false, offlineReady=false, launching=false;
   var totalBytes = DATA.size + WASM.size + FRAMEWORK.size;
+  function allParts(){
+    const parts=[];
+    for(const spec of [FRAMEWORK,WASM,DATA])
+      for(let i=0;i<spec.parts;i++)parts.push({spec,i,url:new URL('Build/'+partName(spec,i),rootURL).href});
+    return parts;
+  }
+  function partName(spec,i){return spec.parts===1?spec.name:spec.name+'.part'+String(i).padStart(2,'0')}
+  async function shellAvailable(){
+    return !!(navigator.serviceWorker && await caches.match(new URL('index.html',rootURL).href,{cacheName:SHELL_CACHE}));
+  }
+  async function offlineAvailable(){
+    try{
+      if(!('caches' in window)||!(await shellAvailable()))return false;
+      const disk=await caches.open(BUILD_CACHE);
+      if(!(await disk.match(readyURL)))return false;
+      const keys=new Set((await disk.keys()).map(r=>r.url));
+      return allParts().every(part=>keys.has(part.url));
+    }catch(_){return false}
+  }
+  function showInstallChoice(ready){
+    offlineReady=ready;
+    play.hidden=false;play.disabled=false;
+    play.textContent=ready?'Jugar':'Descargar para jugar sin internet';
+    note.hidden=false;
+    note.textContent=ready?'Disponible sin conexión en este navegador.':'Descarga única: hasta 610 MB. Los archivos guardados se reutilizan si se interrumpe.';
+    if(previousStage&&previousStage!=='Listo')note.textContent+=' Último inicio: '+previousStage+'.';
+    $('online-only').hidden=ready;
+    play.onclick=ready?start:prepareOffline;
+    $('online-only').onclick=start;
+  }
+  async function prepareOffline(){
+    if(preparingOffline||launching)return;
+    preparingOffline=true;play.hidden=true;$('online-only').hidden=true;errorBox.hidden=true;
+    prog.hidden=false;partProgress.clear();statusEl.textContent='Descargando para jugar sin internet…';
+    note.hidden=false;note.textContent='Mantén esta página abierta. Puedes reanudar si se interrumpe.';
+    paint(true);
+    try{
+      if(!('caches' in window)||!navigator.serviceWorker)throw Error('Este navegador no admite instalación sin conexión. Usa Chrome o Safari en modo normal.');
+      // La solicitud se hace desde el clic del usuario; una negativa no impide usar la caché.
+      if(navigator.storage?.persist)navigator.storage.persist().catch(()=>{});
+      const disk=await caches.open(BUILD_CACHE);
+      await disk.delete(readyURL);
+      for(const item of allParts()){
+        // Solo una parte a la vez, sin retener el juego completo en la RAM.
+        await fetchPart(item.spec,item.i,true);
+      }
+      const until=Date.now()+20000;
+      while(!(await shellAvailable())&&Date.now()<until)await sleep(500);
+      if(!(await shellAvailable()))throw Error('Los datos están guardados, pero aún no se instaló la página offline. Con internet, recarga y vuelve a preparar.');
+      await disk.put(readyURL,new Response('ready-v2'));
+      if(!(await offlineAvailable()))throw Error('No se pudo verificar la descarga completa.');
+      statusEl.textContent='Descarga completa';detailEl.textContent='610 MB disponibles sin conexión.';
+      showInstallChoice(true);
+    }catch(e){
+      note.textContent='Las partes descargadas se conservan para reanudar.';
+      fail(e);
+      showInstallChoice(false);
+    }finally{preparingOffline=false}
+  }
+  async function initOfflineChoice(){
+    showInstallChoice(await offlineAvailable());
+  }
   var partProgress = new Map();
   var lastPaint = 0;
 
@@ -460,9 +532,9 @@ function instrumentFrameworkES6(code){
 
   function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 
-  async function fetchPart(spec, i) {
+  async function fetchPart(spec, i, requireCache=false) {
     var expected = partSize(spec, i);
-    var fileName = spec.parts === 1 ? spec.name : spec.name + '.part' + String(i).padStart(2, '0');
+    var fileName = partName(spec,i);
     var k = partKey(spec, i);
     var lastErr = null;
     partProgress.set(k, 0);
@@ -479,15 +551,16 @@ function instrumentFrameworkES6(code){
           arm(45000);
           var assetURL = new URL(bases[b] + fileName, location.href).href;
           var disk = null, cached = null;
-          try { if ('caches' in window) { disk = await caches.open('pvz-lucas-build-30662c8'); cached = await disk.match(assetURL); } } catch (_) {}
+          try { if ('caches' in window) { disk = await caches.open(BUILD_CACHE); cached = await disk.match(assetURL); } } catch (e) { if(requireCache) throw e; }
+          if(requireCache && !disk)throw Error('No se pudo acceder al almacenamiento offline.');
           var res = cached || await fetch(assetURL, { cache: 'default', signal: controller.signal });
           clearTimeout(stallTimer);
           if (!res.ok) throw new Error('HTTP ' + res.status + ' ' + res.statusText);
 
           var blob;
           partProgress.set(k, 0);
-          if (lowMemory) {
-            arm(120000);
+          if (lowMemory || requireCache) {
+            arm(300000);
             blob = await res.blob();
             clearTimeout(stallTimer);
           } else if (!res.body || !res.body.getReader) {
@@ -515,12 +588,19 @@ function instrumentFrameworkES6(code){
           }
 
           if (blob.size !== expected) { if (disk) await disk.delete(assetURL).catch(()=>{}); throw new Error('size mismatch (' + blob.size + ' != ' + expected + ')'); }
-          if (disk && !cached && !lowMemory) { try { await disk.put(assetURL, new Response(blob, {headers:{'Content-Type':spec.type || 'application/octet-stream'}})); } catch (_) {} }
+          if (disk && !cached) {
+            try {
+              await disk.put(assetURL,new Response(blob,{headers:{'Content-Type':spec.type||'application/octet-stream','X-Offline-Size':String(expected)}}));
+            } catch(e) {
+              if(requireCache){const err=Error('No hay espacio suficiente o el navegador no permite guardar los archivos. Libera espacio e inténtalo de nuevo.');err.offlineStorage=true;throw err;}
+            }
+          }
           partProgress.set(k, expected);
           paint(true);
           return blob;
         } catch (e) {
           clearTimeout(stallTimer);
+          if(e.offlineStorage)throw e;
           lastErr = e;
           partProgress.set(k, 0);
           paint(true);
@@ -582,7 +662,7 @@ function instrumentFrameworkES6(code){
       frameworkUrl: URL.createObjectURL(fwBlob),
       codeUrl: URL.createObjectURL(wasmBlob),
       dataUrl: URL.createObjectURL(dataBlob),
-      dataBlob: lowMemory ? dataBlob : null
+      dataBlob: experimentalMount ? dataBlob : null
     };
   }
 
@@ -607,19 +687,23 @@ function instrumentFrameworkES6(code){
     errorMsg.textContent = String((e && e.message) || e);
     var hint = document.createElement('span');
     hint.className = 'hint';
-    hint.textContent = 'Comprueba que Build esté junto a index.html. Usa ?basico para diagnosticar sin traducción, ?perfil=pc para comparar el cargador original o ?graficos=normal para comparar los gráficos.';
+    hint.textContent = 'Si se interrumpió la descarga, vuelve a intentarlo: las partes guardadas se reutilizan. Si falla el arranque, prueba ?basico sin la traducción o ?montaje=experimental para comparar el montaje alternativo.';
     errorMsg.appendChild(hint);
     retry.hidden = false;
   }
 
   function start() {
+    if(launching||preparingOffline)return;
+    launching=true;
+    $('online-only').hidden=true;
     play.disabled = true;
     play.hidden = true;
     note.hidden = true;
     errorBox.hidden = true;
     retry.hidden = true;
     prog.hidden = false;
-    statusEl.textContent = 'Cargando el juego\u2026';
+    partProgress.clear();
+    statusEl.textContent = offlineReady?'Leyendo archivos guardados…':'Cargando el juego\u2026';
     if(lowMemory) bootStage('Descarga');
     paint(true);
 
@@ -653,7 +737,7 @@ function instrumentFrameworkES6(code){
         const rect=canvas.getBoundingClientRect(), maxEdge=mobileProfile==='celular'?960:1280;
         if(!normalGraphics) config.devicePixelRatio=Math.min(1,maxEdge/Math.max(1,rect.width,rect.height));
         config.cacheControl=()=> 'no-store';
-        config.fusionMountData=async function(mod,progress) {
+        if(experimentalMount)config.fusionMountData=async function(mod,progress) {
           bootStage('Montando archivos');
           try { await mountDataByFile(urls.dataBlob,mod,progress); }
           finally { urls.dataBlob=null;URL.revokeObjectURL(urls.dataUrl); }
@@ -894,7 +978,7 @@ function setupSaveTools(){
     $('note').hidden=false;$('note').textContent='Preparando la restauración. No se ha cargado el juego.';
   }else{
     $('import-label').hidden=true;
-    start();
+    return initOfflineChoice();
   }
 }
 function onGameReadyES6(instance){
