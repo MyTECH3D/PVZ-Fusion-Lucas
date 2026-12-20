@@ -275,7 +275,7 @@ async function adaptES4(blob) {
   }
   if(pos!==replacements.length) throw Error('Datos de traducción incompletos.');
   pieces.push(blob.slice(ES4.end,metaStart),metadata,new Uint8Array(alignment),literalPool.subarray(ES4.indexSize),blob.slice(metaEnd));
-  const result=new Blob(pieces,{type:'application/octet-stream'});
+  const result=blob instanceof SegmentedSource?new SegmentedSource(pieces):new Blob(pieces,{type:'application/octet-stream'});
   if(result.size!==ES4.final+ES4.extra) throw Error('Error al reconstruir el juego traducido.');
   return result;
 }
@@ -413,6 +413,7 @@ function instrumentFrameworkES6(code){
   const mountMode=paramsMobile.get('montaje');
   const lazyMount=lowMemory && mountMode!=='normal' && mountMode!=='experimental';
   const separateMount=lowMemory && mountMode!=='normal';
+  const diskMode=lazyMount;
   const stageKey = 'fusion-loader-test-stage-v1';
   let previousStage = '';
   try { previousStage = localStorage.getItem(stageKey) || ''; } catch (_) {}
@@ -425,8 +426,131 @@ function instrumentFrameworkES6(code){
   }
 
   // Read locally stored Blob slices in bounded chunks. No network requests are used.
+
+  // Disk-backed resource view: large slices remain references, not a 570 MB JS buffer.
+  class SegmentedSource {
+    constructor(pieces){
+      this.parts=[];
+      for(const piece of pieces){
+        if(piece instanceof SegmentedSource)this.parts.push(...piece.parts);
+        else if(piece instanceof Blob)this.parts.push(piece);
+        else this.parts.push(new Blob([piece]));
+      }
+      this.size=this.parts.reduce((n,b)=>n+b.size,0);
+    }
+    slice(start=0,end=this.size){
+      start=Math.max(0,Math.min(start,this.size));end=Math.max(start,Math.min(end,this.size));
+      let pos=0,parts=[];
+      for(const b of this.parts){
+        const next=pos+b.size;
+        if(next>start&&pos<end)parts.push(b.slice(Math.max(0,start-pos),Math.min(b.size,end-pos)));
+        if(next>=end)break;
+        pos=next;
+      }
+      return new SegmentedSource(parts);
+    }
+    toBlob(){return new Blob(this.parts,{type:'application/octet-stream'})}
+    arrayBuffer(){return this.toBlob().arrayBuffer()}
+  }
+  function asBlob(source){return source instanceof SegmentedSource?source.toBlob():source}
+  const PRIVATE_DIR='pvzf-lucas-assets-v1', RAW_FILE='data-381-571534820', RAW_MARKER='pvzf-opfs-complete-381';
+  async function storedRawFile(){
+    if(!navigator.storage?.getDirectory)throw Error('Este navegador no admite almacenamiento privado. Prueba Safari actualizado, fuera del modo privado.');
+    const root=await navigator.storage.getDirectory();
+    const dir=await root.getDirectoryHandle(PRIVATE_DIR,{create:true});
+    const handle=await dir.getFileHandle(RAW_FILE,{create:true});
+    let file=await handle.getFile(),complete=false;
+    try{complete=localStorage.getItem(RAW_MARKER)==='ok'}catch(_){}
+    if(complete&&file.size===DATA.size){
+      const header=new Uint8Array(await file.slice(0,334).arrayBuffer());
+      if(header.every((b,i)=>b===sourceHeader[i]))return file;
+    }
+    try{localStorage.removeItem(RAW_MARKER)}catch(_){}
+    // Worker with exclusive OPFS handle. Only one existing 7.5 MB part is transferred at a time.
+    const workerCode=async function(){
+      let h;
+      self.onmessage=async function(e){
+        const m=e.data;
+        try{
+          if(m.op==='open'){
+            const root=await navigator.storage.getDirectory();
+            const dir=await root.getDirectoryHandle(m.dir,{create:true});
+            const f=await dir.getFileHandle(m.file,{create:true});
+            h=await f.createSyncAccessHandle();await h.truncate(0);
+          }else if(m.op==='write'){
+            const b=new Uint8Array(m.bytes);
+            const written=await h.write(b,{at:m.offset});
+            if(written!==b.length)throw Error('Escritura incompleta');
+          }else if(m.op==='finish'){
+            const size=await h.getSize();
+            if(size!==m.size)throw Error('Tamaño incompleto');
+            await h.flush();await h.close();h=null;
+          }
+          self.postMessage({ok:true});
+        }catch(e){
+          try{if(h)await h.close()}catch(_){}
+          self.postMessage({ok:false,error:String(e.message||e)});
+        }
+      }
+    };
+    const url=URL.createObjectURL(new Blob(['('+workerCode.toString()+')()'],{type:'application/javascript'}));
+    let worker;
+    try{
+      worker=new Worker(url);
+      const request=(payload,transfer=[])=>new Promise((resolve,reject)=>{
+        const timer=setTimeout(()=>reject(Error('El almacenamiento local no respondió. Cierra otras pestañas del juego e inténtalo de nuevo.')),90000);
+        worker.onmessage=e=>{clearTimeout(timer);e.data.ok?resolve():reject(Error(e.data.error||'Error de almacenamiento local'))};
+        worker.onerror=e=>{clearTimeout(timer);reject(Error(e.message||'Error en el almacenamiento local'))};
+        worker.postMessage(payload,transfer);
+      });
+      await request({op:'open',dir:PRIVATE_DIR,file:RAW_FILE});
+      for(let i=0;i<DATA.parts;i++){
+        const part=await fetchPart(DATA,i);
+        const bytes=await part.arrayBuffer();
+        await request({op:'write',bytes,offset:i*DATA.chunk},[bytes]);
+        note.hidden=false;note.textContent='Preparando almacenamiento iPad: '+(i+1)+' / '+DATA.parts+' bloques.';
+        await sleep(0);
+      }
+      await request({op:'finish',size:DATA.size});
+      file=await handle.getFile();
+      if(file.size!==DATA.size)throw Error('Los datos locales quedaron incompletos.');
+      const header=new Uint8Array(await file.slice(0,334).arrayBuffer());
+      if(!header.every((b,i)=>b===sourceHeader[i]))throw Error('Los datos locales no coinciden con la versión esperada.');
+      try{localStorage.setItem(RAW_MARKER,'ok')}catch(_){}
+      return file;
+    }finally{
+      if(worker)worker.terminate();
+      URL.revokeObjectURL(url);
+    }
+  }
+  async function downloadForIPad(){
+    bootStage('Comprobando lectura local');
+    if(!localReaderSupported())throw Error('Este navegador no admite lectura local de recursos. Prueba Safari actualizado en el iPad.');
+    bootStage('Preparando archivos en el almacenamiento del iPad');
+    let data=await storedRawFile();
+    for(let i=0;i<DATA.parts;i++)partProgress.set(partKey(DATA,i),partSize(DATA,i));
+    paint(true);
+    if(!paramsMobile.has('basico')){
+      bootStage('Preparando traducción');
+      statusEl.textContent='Preparando traducción…';
+      data=await adaptES4(new SegmentedSource([data]));
+    }
+    const wasm=[];
+    for(let i=0;i<WASM.parts;i++)wasm.push(await fetchPart(WASM,i));
+    const fw=await fetchPart(FRAMEWORK,0);
+    const fwBlob=new Blob([instrumentFrameworkES6(await fw.text())],{type:'application/javascript'});
+    // The normal loader is bypassed only for the data file. Its virtual filesystem reads
+    // small segments of the OPFS file instead of materializing the whole package.
+    return {
+      frameworkUrl:URL.createObjectURL(fwBlob),
+      codeUrl:URL.createObjectURL(new Blob(wasm,{type:WASM.type})),
+      dataUrl:URL.createObjectURL(new Blob([],{type:DATA.type})),
+      dataBlob:data
+    };
+  }
+
   function readBlobChunk(blob,start,end){
-    const slice=new Blob([new Uint8Array([0]),blob.slice(start,end)],{type:'application/octet-stream'});
+    const slice=new Blob([new Uint8Array([0]),asBlob(blob.slice(start,end))],{type:'application/octet-stream'});
     const url=URL.createObjectURL(slice);
     try{
       const xhr=new XMLHttpRequest();
@@ -448,7 +572,7 @@ function instrumentFrameworkES6(code){
       return expected.every((b,i)=>b===got[i]);
     }catch(_){return false}
   }
-  function makeBlobReader(blob,readChunk=readBlobChunk,chunkSize=1024*1024,maxChunks=4){
+  function makeBlobReader(blob,readChunk=readBlobChunk,chunkSize=4*1024*1024,maxChunks=2){
     const chunks=new Map();
     function chunk(i){
       if(chunks.has(i)){const b=chunks.get(i);chunks.delete(i);chunks.set(i,b);return b}
@@ -550,6 +674,7 @@ function instrumentFrameworkES6(code){
     play.textContent=ready?'Jugar':'Descargar para jugar sin internet';
     note.hidden=false;
     note.textContent=ready?'Disponible sin conexión en este navegador.':'Descarga única: hasta 610 MB. Los archivos guardados se reutilizan si se interrumpe.';
+    if(diskMode)note.textContent+=' Modo iPad: requiere espacio adicional para preparar los recursos en disco.';
     if(previousStage&&previousStage!=='Listo')note.textContent+=' Último inicio: '+previousStage+'.';
     $('online-only').hidden=ready;
     play.onclick=ready?start:prepareOffline;
@@ -637,11 +762,7 @@ function instrumentFrameworkES6(code){
 
           var blob;
           partProgress.set(k, 0);
-          if (lowMemory || requireCache) {
-            arm(300000);
-            blob = await res.blob();
-            clearTimeout(stallTimer);
-          } else if (!res.body || !res.body.getReader) {
+          if (!res.body || !res.body.getReader) {
             var ab = await res.arrayBuffer();
             partProgress.set(k, ab.byteLength);
             paint(true);
@@ -651,7 +772,7 @@ function instrumentFrameworkES6(code){
             var chunks = [];
             var got = 0;
             for (;;) {
-              arm(45000);
+              arm(120000);
               var r = await reader.read();
               clearTimeout(stallTimer);
               if (r.done) break;
@@ -690,6 +811,7 @@ function instrumentFrameworkES6(code){
   }
 
   async function downloadAll() {
+    if(diskMode)return downloadForIPad();
     var queue = [{ spec: FRAMEWORK, i: 0 }];
     for (var w = 0; w < WASM.parts; w++) queue.push({ spec: WASM, i: w });
     for (var d = 0; d < DATA.parts; d++) queue.push({ spec: DATA, i: d });
@@ -812,11 +934,11 @@ function instrumentFrameworkES6(code){
       config.devicePixelRatio = normalGraphics ? (window.devicePixelRatio || 1) : 1;
       if(!normalGraphics) config.webglContextAttributes={preserveDrawingBuffer:!lowMemory,powerPreference:0,antialias:false};
       if(lowMemory) {
-        const rect=canvas.getBoundingClientRect(), maxEdge=mobileProfile==='celular'?720:960;
+        const rect=canvas.getBoundingClientRect(), maxEdge=mobileProfile==='celular'?720:864;
         if(!normalGraphics) config.devicePixelRatio=Math.min(1,maxEdge/Math.max(1,rect.width,rect.height));
         config.cacheControl=()=> 'no-store';
         if(separateMount)config.fusionMountData=async function(mod,progress) {
-          const readerOK=lazyMount && localReaderSupported();
+          const readerOK=lazyMount && (diskMode || localReaderSupported());
           bootStage(readerOK?'Montando recursos por bloques':'Montando archivos individuales');
           try { await mountDataByFile(urls.dataBlob,mod,progress,readerOK); }
           finally { urls.dataBlob=null;URL.revokeObjectURL(urls.dataUrl); }
