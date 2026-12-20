@@ -710,7 +710,8 @@ function instrumentFrameworkES6(code){
     }finally{preparingOffline=false}
   }
   async function initOfflineChoice(){
-    showInstallChoice(await offlineAvailable());
+    const ready=await offlineAvailable();
+    if(!lockPageLeaving)showInstallChoice(ready);
   }
   var partProgress = new Map();
   var lastPaint = 0;
@@ -1108,15 +1109,73 @@ function urlImport(flag){
   if(flag)u.searchParams.set('importar','1');else u.searchParams.delete('importar');
   return u.href;
 }
-function runExclusive(fn){
-  if(!navigator.locks){fn();return}
-  navigator.locks.request(SAVE_KEY,{ifAvailable:true},async lock=>{
-    if(!lock){fail(Error('El juego o el importador ya está abierto en otra pestaña. Ciérrala y recarga.'));return}
-    await fn();
-    await new Promise(resolve=>{releaseLock=resolve});
-  }).catch(e=>fail(e));
+let lockRequest=null,lockPageLeaving=false,lockAcquired=false,lockLost=false;
+function showLockRecovery(fn){
+  if(lockPageLeaving)return;
+  prog.hidden=true;play.hidden=true;$('online-only').hidden=true;note.hidden=true;
+  errorBox.hidden=false;retry.hidden=false;
+  errorMsg.textContent='La sesión anterior del juego no se ha liberado. Esto puede ocurrir al cerrar o reiniciar el navegador.';
+  const hint=document.createElement('span');
+  hint.className='hint';
+  hint.textContent='Si no tienes otra partida abierta, recupera la sesión. No se borrarán tus descargas ni tus partidas.';
+  errorMsg.appendChild(hint);
+  const recover=document.createElement('button');
+  recover.type='button';recover.textContent='Recuperar sesión';recover.className='session-recover';
+  recover.style.cssText='display:block;margin:12px auto 0;padding:10px 18px;border:0;border-radius:8px;background:#b2df68;color:#193312;font-weight:bold;cursor:pointer';
+  errorMsg.appendChild(recover);
+  recover.onclick=()=>{
+    if(!confirm('¿Confirmas que no tienes el juego abierto en otra pestaña, ventana o acceso directo? Recuperar una sesión activa podría causar conflictos de guardado.'))return;
+    recover.disabled=true;
+    runExclusive(fn,true);
+  };
 }
-window.addEventListener('pagehide',()=>{if(gameInstance)flushGame().catch(()=>{});releaseLock?.()});
+function runExclusive(fn,recover=false){
+  if(lockPageLeaving||lockRequest||lockAcquired)return;
+  if(!navigator.locks){Promise.resolve().then(fn).catch(fail);return}
+  errorBox.hidden=true;retry.hidden=true;note.hidden=false;
+  note.textContent=recover?'Recuperando la sesión anterior…':'Comprobando la sesión de guardado…';
+  const controller=new AbortController();
+  lockRequest=controller;
+  let timedOut=false,wasGranted=false;
+  const timer=recover?null:setTimeout(()=>{timedOut=true;controller.abort()},5000);
+  // Wait for a normal reload to release its old lock. Never steal automatically.
+  // The recovery action is only requested after explicit confirmation.
+  const options=recover?{steal:true}:{signal:controller.signal};
+  navigator.locks.request(SAVE_KEY,options,async lock=>{
+    clearTimeout(timer);lockRequest=null;
+    if(lockPageLeaving||!lock)return;
+    lockAcquired=true;wasGranted=true;
+    // Register release before ANY asynchronous setup, including cache inspection.
+    const held=new Promise(resolve=>{releaseLock=resolve});
+    try{
+      note.hidden=true;
+      await Promise.race([Promise.resolve().then(fn).then(()=>held),held]);
+    }finally{
+      releaseLock=null;lockAcquired=false;
+    }
+  }).catch(e=>{
+    if(lockPageLeaving)return;
+    if(timedOut)showLockRecovery(fn);
+    else if(e.name==='AbortError'){
+      if(wasGranted||launching||bootStarted){
+        // Another confirmed recovery took ownership; stop this older page.
+        lockLost=true;lockPageLeaving=true;releaseLock?.();
+        const stopped=new URL(location.href);stopped.searchParams.set('sesion','detenida');
+        location.replace(stopped.href);return;
+      }
+      showLockRecovery(fn);
+    }else fail(e);
+  }).finally(()=>{
+    clearTimeout(timer);
+    if(lockRequest===controller)lockRequest=null;
+  });
+}
+window.addEventListener('pagehide',()=>{
+  lockPageLeaving=true;
+  lockRequest?.abort();
+  if(gameInstance&&!lockLost)flushGame().catch(()=>{});
+  releaseLock?.();
+});
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 function setupSaveTools(){
   const importing=new URLSearchParams(location.search).get('importar')==='1';
@@ -1193,9 +1252,16 @@ function onGameReadyES6(instance){
 }
 
 if(location.protocol==='file:')fail(Error('Abre el juego a través de un servidor web.'));
-else runExclusive(setupSaveTools);
+else if(new URLSearchParams(location.search).get('sesion')==='detenida'){
+  prog.hidden=true;play.hidden=true;note.hidden=true;errorBox.hidden=false;
+  errorMsg.textContent='Esta sesión se cerró porque se recuperó el juego en otra página. Usa solo una sesión a la vez.';
+}else runExclusive(setupSaveTools);
 
-  retry.addEventListener('click', function () { location.reload(); });
+  retry.addEventListener('click', function () {
+    const url=new URL(location.href);
+    if(url.searchParams.has('sesion')){url.searchParams.delete('sesion');location.replace(url.href)}
+    else location.reload();
+  });
 })();
 </script>
 <script id="lucas-loading">
