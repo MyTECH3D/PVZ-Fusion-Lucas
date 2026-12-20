@@ -1,0 +1,11 @@
+# Copias personales de partida y archivos de prueba
+Fusion-*.json
+fusion-*.json
+*.zip
+*.cmd
+*.bat
+*.bak
+*.log
+
+# Foto personal de Lucas (excluir de la publicación por defecto)
+lucas.webp

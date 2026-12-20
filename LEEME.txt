@@ -1,0 +1,57 @@
+PORTADA AMPLIA DE LUCAS
+1. Reemplaza el index.html de tu carpeta PVZ con este archivo.
+2. Mantén la carpeta Build, el iniciador y la misma dirección.
+3. Abre el juego y presiona Ctrl+F5.
+Título y retrato ampliados en una composición centrada. La barra horizontal
+y los textos de carga se ocultan. El único aro verde avanza con la descarga
+y la inicialización del motor (proporción visual 85% y 15%).
+La fotografía ya está integrada. Conserva el archivo en privado si no
+tienes permiso de su padre, madre o tutor para publicarlo.
+Los scripts originales del motor, la traducción y el guardado no cambian.
+
+PVZ FUSION — ESPAÑOL V6 | Actualización para WebGL 3.8.1
+
+ANTES DE ACTUALIZAR
+1. En la versión que ya usas, exporta una copia de tu partida desde Partida.
+   Guarda el JSON fuera del proyecto. Si no puedes exportar, no borres los
+   datos del navegador ni cambies la dirección del juego.
+2. Cierra todas las pestañas del juego y guarda el index.html anterior aparte.
+3. Extrae este nuevo index.html y reemplaza únicamente el anterior.
+   Conserva tu carpeta Build y el iniciador INICIAR_PVZ.cmd.
+4. Ejecuta el iniciador, abre la dirección habitual y pulsa Ctrl+F5.
+
+ESPAÑOL
+Se reemplazan las referencias de la fuente incompleta y su material de
+dibujo en 2.308 componentes por una fuente que contiene las letras españolas.
+El aspecto de algunas letras cambia para mejorar la lectura.
+Se revisaron las novedades 3.8.1, términos de distintas modalidades y
+textos de interfaz. Se conserva el trabajo anterior de localización.
+Las pruebas estructurales verifican los recursos modificados, pero todavía
+no se ha comprobado visualmente cada nivel o diálogo del juego.
+
+GUARDADO
+Juega normalmente; se conserva el sistema de guardado automático del motor
+y se comprueba su sincronización con IndexedDB, el almacén local del navegador.
+En Partida puedes usar Guardar ahora para solicitar la sincronización de
+los datos que el juego ya escribió. Busca «Guardado local confirmado».
+No se fuerza al juego a guardar un nivel a medias si ese modo no lo admite.
+Para comprobarlo, termina un nivel, regresa al menú, solicita guardar
+y cierra y vuelve a abrir el juego usando la misma dirección. Comprueba
+que el progreso sigue ahí. Exporta regularmente una copia de seguridad.
+No borres los datos del sitio ni uses incógnito para conservar las partidas.
+En dispositivos distintos o en GitHub Pages, los datos no se comparten
+automáticamente; utiliza Exportar copia / Importar copia.
+El enlace con ?importar=1 facilita importar antes de cargar el juego.
+No publiques en el repositorio tus archivos personales de partidas.
+
+GRÁFICOS
+Se conserva la recuperación al volver de otra ventana o cambiar de tamaño.
+Si desaparece la interfaz, usa Partida > Restaurar interfaz gráfica.
+Si tienes problemas, prueba el parámetro ?graficos=normal.
+En caso de emergencia, ?basico arranca sin aplicar el parche de traducción.
+
+GITHUB PAGES
+Lee README_GITHUB.md antes de publicar. Este ZIP no contiene el juego
+completo: utiliza tu carpeta Build de la misma versión. No se verificó
+que la distribución pública de esa compilación esté autorizada.
+Las pruebas del motor en un navegador real siguen pendientes.

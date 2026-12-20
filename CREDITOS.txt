@@ -1,0 +1,17 @@
+PVZ Fusion pertenece a sus autores y colaboradores originales.
+Esta actualización de localización no reclama propiedad del juego
+ni de sus recursos.
+
+Base de traducciones comunitarias al español:
+https://github.com/Teyliu/PVZF-Translation
+Licencia indicada en el repositorio: Creative Commons BY-NC 4.0.
+https://creativecommons.org/licenses/by-nc/4.0/
+Créditos de traducción comunitaria: Xabdi, Teyliu, lucazz,
+Mauricio, Vict | Hairy Nugget, Moonlight y Arooming.
+
+La base comunitaria se adaptó al formato WebGL y se complementó
+con traducciones adicionales para la instalación 3.8.1.
+Esta contribución de adaptación de las traducciones se comparte
+con la misma atribución y sin fines comerciales.
+No se ha verificado una licencia que permita redistribuir el juego
+completo en GitHub; este parche no sustituye esa autorización.

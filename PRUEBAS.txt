@@ -1,0 +1,39 @@
+PVZ FUSION | INFORME DE VERIFICACIÓN V6
+Comprobaciones efectuadas sobre la instalación 3.8.1 suministrada.
+
+1. Estructura binaria: aprobado.
+   2.510 literales traducidos; 12.703 registros de texto válidos.
+   16.977 bloques válidos, 6 archivos internos, 2.701 referencias reubicadas.
+   278 registros JSON y 29 recursos gráficos de la localización previa.
+2. Fuente: aprobado.
+   2.308 referencias de fuente y material verificadas.
+   83 caracteres latinos, cifras y signos con glifos presentes,
+   métricas válidas y píxeles no vacíos en el atlas real.
+   La ventana de novedades usa la fuente verificada y el texto revisado.
+3. Diseño: 1.799 textos de interfaz verificados estructuralmente;
+   1.733 ajustes conservan alineación. Estimación de medidas de 1.408
+   textos acotados: caben según las métricas y límite de tamaño usados.
+   Esto no equivale a una comprobación visual de todos los diálogos.
+4. Cargador: aprobado en simulación con 43 archivos Build usados por
+   el cargador real; rutas locales y ensamblaje de blobs comprobados.
+5. Guardado: ocho pruebas automatizadas de datos simulados y del código
+   real del framework: hash de ruta, exportación, compatibilidad V4/V5,
+   rutas inválidas, importación inicial en destino vacío, aislamiento,
+   integración del hook de sincronización y confirmación del guardado.
+6. Importación antes de iniciar el juego: aprobada en simulación.
+7. Recuperación de interfaz: nueve pruebas simuladas de foco y contexto.
+
+PENDIENTE DE VALIDACIÓN EN NAVEGADOR REAL
+El motor del juego no pudo ejecutarse visualmente en el entorno de pruebas.
+No se garantiza que toda la traducción sea exacta, que nunca haya texto
+recortado o que todos los teléfonos puedan ejecutar esta compilación.
+Prueba en el navegador habitual y en un teléfono antes de publicar.
+Verifica nuevos niveles, menú de novedades, catálogo, ayuda, cambios de
+ventana y persistencia de una partida real tras cerrar y reabrir.
+
+PORTADA AMPLIA
+- Imagen integrada, favicon, controles y scripts originales preservados.
+- Barra horizontal y textos de carga ocultos visualmente.
+- Eliminado el aro secundario. El único aro avanza según descarga y arranque.
+- Pruebas simuladas de progreso y comprobaciones de estructura superadas.
+- Pendiente de validar el diseño visual en un navegador real.
