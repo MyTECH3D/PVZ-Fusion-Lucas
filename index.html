@@ -382,7 +382,11 @@ function instrumentFrameworkES6(code){
  const callback='function onPersistComplete(err){Module.fusionLastPersist={time:Date.now(),error:err?String(err):null,kind:"write"};try{Module.onFusionPersist&&Module.onFusionPersist(Module.fusionLastPersist)}catch(e){}if(mount.idbPersistState==="again")startPersist();else mount.idbPersistState=0}';
  const api='injectIndexedDBToAutomaticallyPersist();Module.fusionRootNames=function(){try{return FS.readdir("/idbfs").filter(x=>x!=="."&&x!=="..")}catch(e){return []}};Module.fusionFlush=function(){return new Promise(function(resolve,reject){try{var mount=Module.__unityIdbfsMount.mount;var start=Date.now();IDBFS.queuePersist(mount);function check(){if(!mount.idbPersistState){var r=Module.fusionLastPersist;if(r&&r.time>=start){if(r.error)reject(Error(r.error));else resolve(r);return}}if(Date.now()-start>8000){reject(Error("El navegador no confirmó la escritura en 8 segundos."));return}setTimeout(check,50)}check()}catch(e){reject(e)}})};var unityFileSystemInit=';
  const init='FS.syncfs(true,function(err){var r={time:Date.now(),error:err?String(err):null,kind:"init"};try{Module.onFusionPersist&&Module.onFusionPersist(r)}catch(e){}if(err)console.log("IndexedDB is not available. Data will not persist in cache and PlayerPrefs will not be saved.");Module.removeRunDependency("JS_FileSystem_Mount")})';
- return code.replace(a,callback).replace(b,api).replace(c,init);
+ const result=code.replace(a,callback).replace(b,api).replace(c,init);
+ if(!lazyMount)return result;
+ const hook='FS.staticInit();Module["FS_createPath"]=FS.createPath;';
+ if(result.split(hook).length!==2)throw Error('El sistema de archivos no es compatible con el modo ligero.');
+ return result.replace(hook,hook+'Module.fusionMapAlloc=mmapAlloc;');
 }
 
   var REPO = 'hothost59/pvz-webgl';
@@ -401,12 +405,14 @@ function instrumentFrameworkES6(code){
 
 
   const paramsMobile = new URLSearchParams(location.search);
-  const touchDevice = (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1) || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  const touchDevice = ((/Mac/i.test(navigator.platform)||/Macintosh/i.test(navigator.userAgent)) && navigator.maxTouchPoints>1) || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints>1 && matchMedia('(pointer:coarse)').matches);
   const forcedProfile = paramsMobile.get('perfil');
   const mobileProfile = ['pc','celular','tablet'].includes(forcedProfile) ? forcedProfile :
     touchDevice ? (Math.min(screen.width,screen.height)<600?'celular':'tablet') : 'pc';
   const lowMemory = mobileProfile !== 'pc';
-  const experimentalMount=lowMemory && paramsMobile.get('montaje')==='experimental';
+  const mountMode=paramsMobile.get('montaje');
+  const lazyMount=lowMemory && mountMode!=='normal' && mountMode!=='experimental';
+  const separateMount=lowMemory && mountMode!=='normal';
   const stageKey = 'fusion-loader-test-stage-v1';
   let previousStage = '';
   try { previousStage = localStorage.getItem(stageKey) || ''; } catch (_) {}
@@ -417,7 +423,74 @@ function instrumentFrameworkES6(code){
     note.textContent='Modo '+mobileProfile+' · '+stage+
       (previousStage && previousStage!=='Listo' ? ' · Inicio anterior: '+previousStage : '');
   }
-  async function mountDataByFile(blob,mod,report) {
+
+  // Read locally stored Blob slices in bounded chunks. No network requests are used.
+  function readBlobChunk(blob,start,end){
+    const slice=new Blob([new Uint8Array([0]),blob.slice(start,end)],{type:'application/octet-stream'});
+    const url=URL.createObjectURL(slice);
+    try{
+      const xhr=new XMLHttpRequest();
+      xhr.open('GET',url,false);
+      xhr.overrideMimeType('text/plain; charset=x-user-defined');
+      xhr.send();
+      if(xhr.status!==200 && xhr.status!==0)throw Error('Error leyendo un bloque local.');
+      const raw=xhr.responseText;
+      if(raw.length!==end-start+1 || raw.charCodeAt(0)!==0)throw Error('El navegador no admite la lectura local por bloques.');
+      const arr=new Uint8Array(end-start);
+      for(let i=0;i<arr.length;i++)arr[i]=raw.charCodeAt(i+1)&255;
+      return arr;
+    }finally{URL.revokeObjectURL(url)}
+  }
+  function localReaderSupported(){
+    try{
+      const expected=Uint8Array.from({length:256},(_,i)=>i);
+      const got=readBlobChunk(new Blob([expected]),0,expected.length);
+      return expected.every((b,i)=>b===got[i]);
+    }catch(_){return false}
+  }
+  function makeBlobReader(blob,readChunk=readBlobChunk,chunkSize=1024*1024,maxChunks=4){
+    const chunks=new Map();
+    function chunk(i){
+      if(chunks.has(i)){const b=chunks.get(i);chunks.delete(i);chunks.set(i,b);return b}
+      const start=i*chunkSize,b=readChunk(blob,start,Math.min(blob.size,start+chunkSize));
+      chunks.set(i,b);
+      if(chunks.size>maxChunks)chunks.delete(chunks.keys().next().value);
+      return b;
+    }
+    return function read(buffer,offset,length,pos){
+      if(pos<0)throw Error('Posición de lectura inválida.');
+      let count=Math.min(length,Math.max(0,blob.size-pos)),done=0;
+      while(done<count){
+        const idx=Math.floor((pos+done)/chunkSize),within=(pos+done)%chunkSize,b=chunk(idx);
+        const n=Math.min(count-done,b.length-within);
+        if(n<=0)throw Error('Bloque local incompleto.');
+        if(buffer.set)buffer.set(b.subarray(within,within+n),offset+done);
+        else for(let j=0;j<n;j++)buffer[offset+done+j]=b[within+j];
+        done+=n;
+      }
+      return done;
+    };
+  }
+  function mountReadOnlyBlob(mod,path,blob,readChunk=readBlobChunk){
+    const node=mod.FS_createDataFile(path,null,null,true,false,false);
+    const read=makeBlobReader(blob,readChunk);
+    node.usedBytes=blob.size;
+    node.stream_ops=Object.assign({},node.stream_ops,{
+      read:(stream,buffer,offset,length,position)=>read(buffer,offset,length,position),
+      write:()=>{throw Error('No se puede escribir en un recurso de solo lectura.')},
+      allocate:()=>{throw Error('No se puede ampliar un recurso de solo lectura.')},
+      mmap:(stream,address,length,position,prot,flags)=>{
+        if(address!==0)throw Error('Dirección de memoria no compatible.');
+        const ptr=mod.fusionMapAlloc(length);
+        if(!ptr)throw Error('Memoria insuficiente al mapear un recurso.');
+        read(mod.HEAPU8,ptr,length,position);
+        return {ptr,allocated:true};
+      },
+      msync:()=>0
+    });
+  }
+
+  async function mountDataByFile(blob,mod,report,useLazy=false) {
     const first=new Uint8Array(await blob.slice(0,20).arrayBuffer());
     if(first.length!==20 || String.fromCharCode.apply(null,first.subarray(0,16))!=='UnityWebData1.0\0')
       throw Error('Formato de datos no compatible con la prueba móvil.');
@@ -435,8 +508,13 @@ function instrumentFrameworkES6(code){
       if(path.startsWith('/') || path.split('/').some(p=>!p||p==='.'||p==='..')) throw Error('Ruta de datos inválida.');
       for(let d=0,u=path.indexOf('/',d)+1;u>0;d=u,u=path.indexOf('/',d)+1)
         mod.FS_createPath(path.substring(0,d),path.substring(d,u-1),true,true);
-      const bytes=new Uint8Array(await blob.slice(offset,offset+size).arrayBuffer());
-      mod.FS_createDataFile(path,null,bytes,true,true,true);
+      const file=blob.slice(offset,offset+size);
+      if(useLazy && size>=16*1024*1024){
+        mountReadOnlyBlob(mod,path,file);
+      }else{
+        const bytes=new Uint8Array(await file.arrayBuffer());
+        mod.FS_createDataFile(path,null,bytes,true,true,true);
+      }
       loaded+=size; report(loaded,blob.size);
       await new Promise(resolve=>setTimeout(resolve,0));
     }
@@ -662,7 +740,7 @@ function instrumentFrameworkES6(code){
       frameworkUrl: URL.createObjectURL(fwBlob),
       codeUrl: URL.createObjectURL(wasmBlob),
       dataUrl: URL.createObjectURL(dataBlob),
-      dataBlob: experimentalMount ? dataBlob : null
+      dataBlob: separateMount ? dataBlob : null
     };
   }
 
@@ -687,7 +765,7 @@ function instrumentFrameworkES6(code){
     errorMsg.textContent = String((e && e.message) || e);
     var hint = document.createElement('span');
     hint.className = 'hint';
-    hint.textContent = 'Si se interrumpió la descarga, vuelve a intentarlo: las partes guardadas se reutilizan. Si falla el arranque, prueba ?basico sin la traducción o ?montaje=experimental para comparar el montaje alternativo.';
+    hint.textContent = 'Si se interrumpió la descarga, vuelve a intentarlo: las partes guardadas se reutilizan. Si falla el arranque, prueba ?basico sin traducción o ?montaje=normal para el cargador original.';
     errorMsg.appendChild(hint);
     retry.hidden = false;
   }
@@ -732,14 +810,15 @@ function instrumentFrameworkES6(code){
       const normalGraphics=new URLSearchParams(location.search).get('graficos')==='normal';
       config.matchWebGLToCanvasSize = true;
       config.devicePixelRatio = normalGraphics ? (window.devicePixelRatio || 1) : 1;
-      if(!normalGraphics) config.webglContextAttributes={preserveDrawingBuffer:!lowMemory,powerPreference:0};
+      if(!normalGraphics) config.webglContextAttributes={preserveDrawingBuffer:!lowMemory,powerPreference:0,antialias:false};
       if(lowMemory) {
-        const rect=canvas.getBoundingClientRect(), maxEdge=mobileProfile==='celular'?960:1280;
+        const rect=canvas.getBoundingClientRect(), maxEdge=mobileProfile==='celular'?720:960;
         if(!normalGraphics) config.devicePixelRatio=Math.min(1,maxEdge/Math.max(1,rect.width,rect.height));
         config.cacheControl=()=> 'no-store';
-        if(experimentalMount)config.fusionMountData=async function(mod,progress) {
-          bootStage('Montando archivos');
-          try { await mountDataByFile(urls.dataBlob,mod,progress); }
+        if(separateMount)config.fusionMountData=async function(mod,progress) {
+          const readerOK=lazyMount && localReaderSupported();
+          bootStage(readerOK?'Montando recursos por bloques':'Montando archivos individuales');
+          try { await mountDataByFile(urls.dataBlob,mod,progress,readerOK); }
           finally { urls.dataBlob=null;URL.revokeObjectURL(urls.dataUrl); }
           bootStage('Inicializando');
         };
