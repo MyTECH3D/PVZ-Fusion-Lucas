@@ -1,3 +1,5 @@
+> **Edición de GitHub:** conserva juntos el index.html y Build de este repositorio. Los bloques de 7,5 MB son distintos a la distribución local anterior, aunque los bytes del motor y los datos reconstruidos son idénticos. No mezcles las dos divisiones.
+
 ## Privacidad de Lucas
 La foto ahora está integrada directamente en index.html. Antes de publicar
 este archivo, confirma el permiso del padre, madre o tutor de Lucas.

@@ -1,0 +1,432 @@
+{
+  "version": "3.8.1",
+  "segment_bytes": 7500000,
+  "total_bytes": 609981379,
+  "files": [
+    {
+      "path": "Build/devbuild1.data.part00",
+      "bytes": 7500000,
+      "git_blob_sha": "9d93cc953f300a774f3e5efff6e65be468159299"
+    },
+    {
+      "path": "Build/devbuild1.data.part01",
+      "bytes": 7500000,
+      "git_blob_sha": "e1a3e1d230cf07c58b83c1d430d0893f0d7d3ebb"
+    },
+    {
+      "path": "Build/devbuild1.data.part02",
+      "bytes": 7500000,
+      "git_blob_sha": "40524194a746585e91f8c984386ae0da522b9634"
+    },
+    {
+      "path": "Build/devbuild1.data.part03",
+      "bytes": 7500000,
+      "git_blob_sha": "0b16b552db14cca52f35369d65b478e938172b75"
+    },
+    {
+      "path": "Build/devbuild1.data.part04",
+      "bytes": 7500000,
+      "git_blob_sha": "657826f577d3eaaf8d6d27c878bdb03f64f93dbd"
+    },
+    {
+      "path": "Build/devbuild1.data.part05",
+      "bytes": 7500000,
+      "git_blob_sha": "470a7ca28a252c71bf39a9c2a2f0946350bf33ef"
+    },
+    {
+      "path": "Build/devbuild1.data.part06",
+      "bytes": 7500000,
+      "git_blob_sha": "9bd7ce39409c43587253c094317d293d58e0d5e4"
+    },
+    {
+      "path": "Build/devbuild1.data.part07",
+      "bytes": 7500000,
+      "git_blob_sha": "cad4cb85fa21454e4a23d9b74457e3afe28cada6"
+    },
+    {
+      "path": "Build/devbuild1.data.part08",
+      "bytes": 7500000,
+      "git_blob_sha": "e9e94fa0fc2583092ad69d2ea17b63ac21593684"
+    },
+    {
+      "path": "Build/devbuild1.data.part09",
+      "bytes": 7500000,
+      "git_blob_sha": "22d393e07bb198623423269443d79156c094f450"
+    },
+    {
+      "path": "Build/devbuild1.data.part10",
+      "bytes": 7500000,
+      "git_blob_sha": "0ef2fdbfac8f0fb44971d14cec6a5de1a863405a"
+    },
+    {
+      "path": "Build/devbuild1.data.part11",
+      "bytes": 7500000,
+      "git_blob_sha": "5f29670977e9b9cec71a46ceab51e942f7758740"
+    },
+    {
+      "path": "Build/devbuild1.data.part12",
+      "bytes": 7500000,
+      "git_blob_sha": "b057f0c3f336591fa92e8d33ee68b50dbf5d71fc"
+    },
+    {
+      "path": "Build/devbuild1.data.part13",
+      "bytes": 7500000,
+      "git_blob_sha": "a7a78e39b8c71a9cedb61358427eaa3337e78484"
+    },
+    {
+      "path": "Build/devbuild1.data.part14",
+      "bytes": 7500000,
+      "git_blob_sha": "0d6a580ce67ae75503d2d741fce8d019757061f3"
+    },
+    {
+      "path": "Build/devbuild1.data.part15",
+      "bytes": 7500000,
+      "git_blob_sha": "ca6e9416bff5b36f43b2c48386f553b5b797e36b"
+    },
+    {
+      "path": "Build/devbuild1.data.part16",
+      "bytes": 7500000,
+      "git_blob_sha": "3c7a95f2e95cf3d79323e586ca48b90dddfd4c2c"
+    },
+    {
+      "path": "Build/devbuild1.data.part17",
+      "bytes": 7500000,
+      "git_blob_sha": "e5521d8d38394f613db7ec8ec1398d970e65b010"
+    },
+    {
+      "path": "Build/devbuild1.data.part18",
+      "bytes": 7500000,
+      "git_blob_sha": "9967cf22150936c5c07816676e5ca240fb1e4ada"
+    },
+    {
+      "path": "Build/devbuild1.data.part19",
+      "bytes": 7500000,
+      "git_blob_sha": "996bc0c85204dda5a86cd7cfec8e54889facc87e"
+    },
+    {
+      "path": "Build/devbuild1.data.part20",
+      "bytes": 7500000,
+      "git_blob_sha": "f0a984b9b58f122206bd1b0518d176cab075ced1"
+    },
+    {
+      "path": "Build/devbuild1.data.part21",
+      "bytes": 7500000,
+      "git_blob_sha": "1945dffb09c47590f12d98770ae906a4194091b3"
+    },
+    {
+      "path": "Build/devbuild1.data.part22",
+      "bytes": 7500000,
+      "git_blob_sha": "9afb98df39587f209fdd714c2c73b646bcb78bd4"
+    },
+    {
+      "path": "Build/devbuild1.data.part23",
+      "bytes": 7500000,
+      "git_blob_sha": "b98e26c1112e7f253975c644dbe024c4061a1a16"
+    },
+    {
+      "path": "Build/devbuild1.data.part24",
+      "bytes": 7500000,
+      "git_blob_sha": "0ac43487834dc8d95dd7ef4053f3e16c84a906f4"
+    },
+    {
+      "path": "Build/devbuild1.data.part25",
+      "bytes": 7500000,
+      "git_blob_sha": "1fed7d12b825cfa3b11d986e7992efa376fc525f"
+    },
+    {
+      "path": "Build/devbuild1.data.part26",
+      "bytes": 7500000,
+      "git_blob_sha": "7a49f260c7586c0eef949e95f212e6cebedafc3e"
+    },
+    {
+      "path": "Build/devbuild1.data.part27",
+      "bytes": 7500000,
+      "git_blob_sha": "b7724f78bb8a54378e67cc0bf2b86d3871579fea"
+    },
+    {
+      "path": "Build/devbuild1.data.part28",
+      "bytes": 7500000,
+      "git_blob_sha": "53c8840c7c58eec1793056bbb1689148a7eb91cd"
+    },
+    {
+      "path": "Build/devbuild1.data.part29",
+      "bytes": 7500000,
+      "git_blob_sha": "de7f5bc5b4dad27470d04f77ee8dd6c8d0586624"
+    },
+    {
+      "path": "Build/devbuild1.data.part30",
+      "bytes": 7500000,
+      "git_blob_sha": "d47ba00cd9d8e59bdf2bc58e6e7b33d1f0713cf3"
+    },
+    {
+      "path": "Build/devbuild1.data.part31",
+      "bytes": 7500000,
+      "git_blob_sha": "516617b945163c9bc8901ab0748679492c951536"
+    },
+    {
+      "path": "Build/devbuild1.data.part32",
+      "bytes": 7500000,
+      "git_blob_sha": "7a7abbd62d175870279aef80f1a18a67c713c5c9"
+    },
+    {
+      "path": "Build/devbuild1.data.part33",
+      "bytes": 7500000,
+      "git_blob_sha": "707e22dc948f3e2c33bbe4378025b0d0cf0c6162"
+    },
+    {
+      "path": "Build/devbuild1.data.part34",
+      "bytes": 7500000,
+      "git_blob_sha": "91034c769ccf99415ed459b428bbb78a8a7497ec"
+    },
+    {
+      "path": "Build/devbuild1.data.part35",
+      "bytes": 7500000,
+      "git_blob_sha": "1e276fb2ad279a46cbe6a59346a14d2b80c0e497"
+    },
+    {
+      "path": "Build/devbuild1.data.part36",
+      "bytes": 7500000,
+      "git_blob_sha": "5b5c5abe40d102f248ee398600cb0528ac8b5547"
+    },
+    {
+      "path": "Build/devbuild1.data.part37",
+      "bytes": 7500000,
+      "git_blob_sha": "372c13f57a50904e27224517fc08913214efeb79"
+    },
+    {
+      "path": "Build/devbuild1.data.part38",
+      "bytes": 7500000,
+      "git_blob_sha": "ebe8517794faee84b820e8888d9ccf96fdce6a55"
+    },
+    {
+      "path": "Build/devbuild1.data.part39",
+      "bytes": 7500000,
+      "git_blob_sha": "fbf11fa2290f530cb7276cf2468dc434936a1f09"
+    },
+    {
+      "path": "Build/devbuild1.data.part40",
+      "bytes": 7500000,
+      "git_blob_sha": "e83223af731a0a9056b431c64b39a2e88b995c5c"
+    },
+    {
+      "path": "Build/devbuild1.data.part41",
+      "bytes": 7500000,
+      "git_blob_sha": "4d2dee3e1ef40ce8907a5cae4bcf8b3d88889e00"
+    },
+    {
+      "path": "Build/devbuild1.data.part42",
+      "bytes": 7500000,
+      "git_blob_sha": "b10f65b9e5f5439a49729271c00c6f6611eea5a9"
+    },
+    {
+      "path": "Build/devbuild1.data.part43",
+      "bytes": 7500000,
+      "git_blob_sha": "72eed5520ed45f8444c032fd31627d634ca4a509"
+    },
+    {
+      "path": "Build/devbuild1.data.part44",
+      "bytes": 7500000,
+      "git_blob_sha": "229f3b430d0b4cb3e9bde61609aacd670f0e0d07"
+    },
+    {
+      "path": "Build/devbuild1.data.part45",
+      "bytes": 7500000,
+      "git_blob_sha": "e7660c24e4c34eb32bfd22fdb05ec55f5cf179e6"
+    },
+    {
+      "path": "Build/devbuild1.data.part46",
+      "bytes": 7500000,
+      "git_blob_sha": "6d1e9ec2c9dfbe9c24b034880f3a85a078240d73"
+    },
+    {
+      "path": "Build/devbuild1.data.part47",
+      "bytes": 7500000,
+      "git_blob_sha": "290bc46e0ea806591762ae67a688b8dac1ab97c7"
+    },
+    {
+      "path": "Build/devbuild1.data.part48",
+      "bytes": 7500000,
+      "git_blob_sha": "de505a0fa2ecd7b14e3ea1e7e051d30b5b0227f7"
+    },
+    {
+      "path": "Build/devbuild1.data.part49",
+      "bytes": 7500000,
+      "git_blob_sha": "055f6e3a3eea1386e7c41ef56ee3112534d2e92b"
+    },
+    {
+      "path": "Build/devbuild1.data.part50",
+      "bytes": 7500000,
+      "git_blob_sha": "65b96fa5c65d43cb83445f7b45c177dc29b118e0"
+    },
+    {
+      "path": "Build/devbuild1.data.part51",
+      "bytes": 7500000,
+      "git_blob_sha": "c03fc1ff6c87ad007975db72512ee4b3485bc21c"
+    },
+    {
+      "path": "Build/devbuild1.data.part52",
+      "bytes": 7500000,
+      "git_blob_sha": "6a83cec54898aeb5607164c50c05d3f8aa841c78"
+    },
+    {
+      "path": "Build/devbuild1.data.part53",
+      "bytes": 7500000,
+      "git_blob_sha": "02ab41617de207ec82aa78912edaf9649cff43ad"
+    },
+    {
+      "path": "Build/devbuild1.data.part54",
+      "bytes": 7500000,
+      "git_blob_sha": "e43241e96a6063abd0093494253069883058b646"
+    },
+    {
+      "path": "Build/devbuild1.data.part55",
+      "bytes": 7500000,
+      "git_blob_sha": "2c7f6d99b6e993e4163caf20facd5c1ee50518ac"
+    },
+    {
+      "path": "Build/devbuild1.data.part56",
+      "bytes": 7500000,
+      "git_blob_sha": "34928a521e9ac69d1b6fe7f7f7cd9eb0b92585b5"
+    },
+    {
+      "path": "Build/devbuild1.data.part57",
+      "bytes": 7500000,
+      "git_blob_sha": "6fdbbed64912dcf9040ed4beb00d10c1ddbbc8c3"
+    },
+    {
+      "path": "Build/devbuild1.data.part58",
+      "bytes": 7500000,
+      "git_blob_sha": "87fead6a6a9d1ed53fecb970264f426e0ce84ceb"
+    },
+    {
+      "path": "Build/devbuild1.data.part59",
+      "bytes": 7500000,
+      "git_blob_sha": "225123036f172aa3e3268ad19355ba37370ccfa9"
+    },
+    {
+      "path": "Build/devbuild1.data.part60",
+      "bytes": 7500000,
+      "git_blob_sha": "04ff0d4198c76ba3108c82932db9fd1eddc146cd"
+    },
+    {
+      "path": "Build/devbuild1.data.part61",
+      "bytes": 7500000,
+      "git_blob_sha": "945a58f903f86048c03e3585a4f7aa8dbb982e6b"
+    },
+    {
+      "path": "Build/devbuild1.data.part62",
+      "bytes": 7500000,
+      "git_blob_sha": "bd033b5ac9c1f6ea7768b1ffe186b550a59e1f0b"
+    },
+    {
+      "path": "Build/devbuild1.data.part63",
+      "bytes": 7500000,
+      "git_blob_sha": "c417e7728cbf5fb2ecbe1283128064db6613b1ba"
+    },
+    {
+      "path": "Build/devbuild1.data.part64",
+      "bytes": 7500000,
+      "git_blob_sha": "8eb3bbd3eb4babafc748392df402d39d3af5bf55"
+    },
+    {
+      "path": "Build/devbuild1.data.part65",
+      "bytes": 7500000,
+      "git_blob_sha": "eca9f950a4b964b4dd27b5816e822c0e3d03f75c"
+    },
+    {
+      "path": "Build/devbuild1.data.part66",
+      "bytes": 7500000,
+      "git_blob_sha": "3f195c5ba55dcaa9b9821c28bcd6e09c01764648"
+    },
+    {
+      "path": "Build/devbuild1.data.part67",
+      "bytes": 7500000,
+      "git_blob_sha": "522173af3d1168faf7b4d0a6c1952f37c15b686a"
+    },
+    {
+      "path": "Build/devbuild1.data.part68",
+      "bytes": 7500000,
+      "git_blob_sha": "d476a79079b151c285170f2b0e32769c2a037c6e"
+    },
+    {
+      "path": "Build/devbuild1.data.part69",
+      "bytes": 7500000,
+      "git_blob_sha": "8e8cdd5f10b57b8d5214f358044b8fc09152c909"
+    },
+    {
+      "path": "Build/devbuild1.data.part70",
+      "bytes": 7500000,
+      "git_blob_sha": "bde06db9453b284ba4a75066a8707cf0c7260e5e"
+    },
+    {
+      "path": "Build/devbuild1.data.part71",
+      "bytes": 7500000,
+      "git_blob_sha": "ba428d3cf0e28d96bfbde39d7dcbc84852ab1e64"
+    },
+    {
+      "path": "Build/devbuild1.data.part72",
+      "bytes": 7500000,
+      "git_blob_sha": "a18aa81575ea51f8b201f589a255d8ac7e8efa75"
+    },
+    {
+      "path": "Build/devbuild1.data.part73",
+      "bytes": 7500000,
+      "git_blob_sha": "896774bbe7743de30d2f347f31d928765040fa4d"
+    },
+    {
+      "path": "Build/devbuild1.data.part74",
+      "bytes": 7500000,
+      "git_blob_sha": "85004b470db59781ea252dce41ea0e41c98a6022"
+    },
+    {
+      "path": "Build/devbuild1.data.part75",
+      "bytes": 7500000,
+      "git_blob_sha": "568d9d34d4c52902f48a8007e74e4b1480452b83"
+    },
+    {
+      "path": "Build/devbuild1.data.part76",
+      "bytes": 1534820,
+      "git_blob_sha": "6ce688476a32d0d2b9914f447d230c9e5e66cd27"
+    },
+    {
+      "path": "Build/devbuild1.wasm.part00",
+      "bytes": 7500000,
+      "git_blob_sha": "656daa1edf356f145c001dc697a9c42b3cea7ce7"
+    },
+    {
+      "path": "Build/devbuild1.wasm.part01",
+      "bytes": 7500000,
+      "git_blob_sha": "b4b0236fd971bfb7b1891914c5957af49a44a336"
+    },
+    {
+      "path": "Build/devbuild1.wasm.part02",
+      "bytes": 7500000,
+      "git_blob_sha": "16ffaf58df9958d1d9c0483a5257434af59e9c71"
+    },
+    {
+      "path": "Build/devbuild1.wasm.part03",
+      "bytes": 7500000,
+      "git_blob_sha": "ab128b6e2f16e9e89c5482bdd4cce238eba6ebac"
+    },
+    {
+      "path": "Build/devbuild1.wasm.part04",
+      "bytes": 7500000,
+      "git_blob_sha": "5a4978820c41edb4f3bff1db84db818a22ada470"
+    },
+    {
+      "path": "Build/devbuild1.wasm.part05",
+      "bytes": 470610,
+      "git_blob_sha": "6810ba9663404ea1a977b692b8d4e9b53297bb4d"
+    },
+    {
+      "path": "Build/devbuild1.framework.js",
+      "bytes": 453682,
+      "git_blob_sha": "bffab32863171cbda8c1cd18344cd7897a8eb56e"
+    },
+    {
+      "path": "Build/devbuild1.loader.js",
+      "bytes": 22267,
+      "git_blob_sha": "1758d58f413ff757beff7081cddc237f35fe56ca"
+    }
+  ]
+}

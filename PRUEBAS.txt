@@ -37,3 +37,10 @@ PORTADA AMPLIA
 - Eliminado el aro secundario. El único aro avanza según descarga y arranque.
 - Pruebas simuladas de progreso y comprobaciones de estructura superadas.
 - Pendiente de validar el diseño visual en un navegador real.
+
+GITHUB — BUILD RESEGMENTADO
+44 originales comprobados contra el ZIP entregado (CRC y tamaño).
+85 blobs comprobados mediante sus SHA de Git. Total: 609.981.379 bytes.
+84 archivos usados por el cargador, ensamblados en prueba simulada;
+parche de traducción, configuración y controles de guardado comprobados.
+El loader.js original se conserva como archivo adicional.
