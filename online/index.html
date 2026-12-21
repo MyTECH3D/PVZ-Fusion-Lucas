@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#101610">
+<meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Fusión Online">
@@ -13,45 +13,32 @@
 <link rel="icon" href="../icon.png">
 <link rel="preconnect" href="https://playgama.com">
 <style>
-:root{color-scheme:dark;--bg:#101610;--ink:#f1f6ed;--muted:#a6b6a4;--accent:#b1e576;--line:#2c3b2c;font-family:system-ui,-apple-system,BlinkMacSystemFont,sans-serif}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);overflow:hidden}
+:root{color-scheme:dark;--ink:#f1f6ed;--muted:#a6b6a4;--accent:#b1e576;--line:#2c3b2c;font-family:system-ui,-apple-system,BlinkMacSystemFont,sans-serif}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:#000;color:var(--ink);overflow:hidden;overscroll-behavior:none}
 [hidden]{display:none!important}
-.app{height:100vh;height:100dvh;min-height:0;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-.toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 14px;border-bottom:1px solid var(--line);flex-shrink:0}
-.brand{min-width:0;display:flex;align-items:center;gap:9px}.brand img{width:34px;height:34px;border-radius:9px;object-fit:cover}
-.brand strong{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.brand small{color:var(--muted);font-size:11px;display:block}
-.actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
-button,a.button{appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:39px;padding:8px 12px;border:1px solid var(--line);border-radius:9px;background:#1e2b1e;color:var(--ink);font:600 13px/1.1 system-ui;text-decoration:none;cursor:pointer}
+.app{height:100vh;height:100dvh;width:100%;display:flex;position:relative;overflow:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.main{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#000;position:relative}
+.player{position:relative;display:flex;align-items:center;justify-content:center;width:100%;height:100%;min-height:0}
+iframe{display:block;box-sizing:border-box;border:0;width:100%;height:100%;background:#000}
+button,a.button{appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:8px 12px;border:1px solid var(--line);border-radius:9px;background:#1e2b1e;color:var(--ink);font:600 13px/1.1 system-ui;text-decoration:none;cursor:pointer}
 button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 button.primary{background:var(--accent);color:#172415;border-color:transparent}
 button:active{filter:brightness(.88)}
-.icon{font-size:19px;line-height:1}
-.main{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#080b08;position:relative}
-.player{position:relative;display:flex;align-items:center;justify-content:center;width:100%;height:100%;min-height:0}
-iframe{display:block;box-sizing:border-box;border:0;width:100%;height:100%;background:#0a0c0a}
-#status{position:absolute;left:10px;top:9px;margin:0;color:#f1f6ed;background:#101610e6;padding:8px 10px;border-radius:8px;font-size:12px;pointer-events:none;z-index:2}
+.controls{position:absolute;z-index:5;display:flex;gap:6px;bottom:calc(env(safe-area-inset-bottom) + 8px);left:calc(env(safe-area-inset-left) + 8px)}
+.controls button{width:42px;height:42px;min-height:42px;padding:0;background:#111a15c9;color:#fff;border:1px solid #ffffff38;border-radius:12px;font-size:25px;opacity:.48;transition:opacity .15s ease;box-shadow:0 2px 8px #0005;touch-action:manipulation}
+.controls button:hover,.controls button:focus-visible,.controls button:active{opacity:1}
+#status{position:absolute;top:10px;left:10px;margin:0;color:#f1f6ed;background:#101610e6;padding:8px 10px;border-radius:8px;font-size:12px;pointer-events:none;z-index:2}
 #orientation{display:none;margin:12px 16px;text-align:center;color:var(--muted);font-size:13px;line-height:1.4}
-.footer{flex-shrink:0;display:flex;justify-content:space-between;gap:10px;align-items:center;padding:7px 14px;border-top:1px solid var(--line);font-size:11px;color:#a6b6a4}
-.footer a{color:var(--accent);text-decoration:none;white-space:nowrap}
 dialog{color:var(--ink);background:#1a241b;border:1px solid #3b513d;border-radius:18px;padding:22px;width:min(92vw,440px);max-height:85dvh;overflow:auto;box-shadow:0 12px 40px #0009}
 dialog::backdrop{background:#000b}dialog h2{margin:0 0 12px;font-size:21px}dialog p,dialog li{color:var(--muted);line-height:1.55;font-size:14px}dialog ol{padding-left:20px}dialog .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .offline{position:absolute;z-index:3;inset:0;background:#111811f5;display:grid;place-items:center;text-align:center;padding:24px}.offline p{color:var(--muted)}
-@media(orientation:portrait){.player{height:auto;aspect-ratio:16/9;max-height:100%;}#orientation{display:block}}
-@media(max-width:520px){.toolbar{padding:7px 8px}.brand img{width:29px;height:29px}.brand strong{font-size:13px}.brand small{font-size:10px}.actions{gap:5px}.actions button{padding:8px;min-width:39px}.label{display:none}.footer{padding:7px 8px;font-size:10px}}
-@media(max-height:480px) and (orientation:landscape){.toolbar{padding:4px 8px}.brand img{width:27px;height:27px}.brand small{display:none}.actions button{min-height:33px;padding:5px 9px}.footer{display:none}}
-@media(display-mode:standalone){#install{display:none}}
+@media(orientation:portrait){.player{height:auto;aspect-ratio:16/9;max-height:100%}#orientation{display:block}}
+@media(display-mode:standalone),(display-mode:fullscreen){#install{display:none}}
+@media(display-mode:standalone){.controls #fullscreen{display:none}}
 </style>
 </head>
 <body>
 <div class="app" id="app">
-<header class="toolbar">
-  <div class="brand"><img src="../icon.png" alt=""><div><strong>Fusión Online</strong><small>De Lucas</small></div></div>
-  <div class="actions">
-    <button id="fullscreen" class="primary" aria-label="Pantalla completa" title="Pantalla completa"><span class="icon" aria-hidden="true">⛶</span><span class="label">Pantalla completa</span></button>
-    <button id="install" aria-label="Instalar en el inicio" title="Instalar"><span class="icon" aria-hidden="true">＋</span><span class="label">Instalar</span></button>
-    <button id="help" aria-label="Ayuda y opciones" title="Ayuda y opciones"><span class="icon" aria-hidden="true">⋯</span></button>
-  </div>
-</header>
 <main class="main">
   <div class="player">
     <iframe id="player" title="Plants vs Zombies Fusion Mode, alojado por Playgama" data-src="https://playgama.com/export/game/plants-vs-zombies-fusion-mode" allow="fullscreen; autoplay" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
@@ -60,20 +47,23 @@ dialog::backdrop{background:#000b}dialog h2{margin:0 0 12px;font-size:21px}dialo
   </div>
   <p id="orientation">Gira tu dispositivo para aprovechar mejor la pantalla.</p>
 </main>
-<footer class="footer"><span>Juego de Super Games · Reproductor Playgama</span><a href="https://playgama.com/export/game/plants-vs-zombies-fusion-mode" target="_blank" rel="noopener">Abrir directamente</a></footer>
+<nav class="controls" aria-label="Controles de la aplicación">
+  <button id="fullscreen" aria-label="Pantalla completa" title="Pantalla completa">⛶</button>
+  <button id="help" aria-label="Opciones" title="Opciones">⋯</button>
+</nav>
 </div>
 <dialog id="options">
-  <h2 id="dialog-title">Ayuda y opciones</h2>
+  <h2 id="dialog-title">Opciones del juego</h2>
   <div id="help-content">
-    <p>Si el juego tarda en mostrar su menú, espera un momento. El proveedor controla la carga, los anuncios y la partida.</p>
+    <p>El juego se abre directamente. Playgama gestiona el inicio, las partidas y los anuncios dentro del reproductor.</p><div class="row"><button class="primary" id="install">Añadir al inicio</button></div>
     <p>Si se queda en blanco, puedes recargar el reproductor o abrirlo directamente en tu navegador. La recarga puede perder el avance de una partida en curso.</p>
     <div class="row"><button id="reload">Recargar reproductor</button><a class="button" href="https://playgama.com/export/game/plants-vs-zombies-fusion-mode" target="_blank" rel="noopener">Abrir directamente</a></div>
-    <p>La versión anterior de Lucas usa otra compilación. Las partidas y la traducción no se transfieren a esta edición.</p>
+    <p>Fusión Online — De Lucas. Juego de Super Games, alojado por Playgama. Las partidas de la versión anterior no se transfieren.</p>
     <a class="button" href="../">Abrir versión anterior</a>
   </div>
   <div id="install-content" hidden>
     <p>En iPhone y iPad, la manera más fiable de quitar la barra del navegador es añadir la web a la pantalla de inicio.</p>
-    <ol><li>Abre esta misma página en Safari.</li><li>Toca Compartir.</li><li>Elige Añadir a pantalla de inicio y confirma.</li><li>Abre el icono y gira el dispositivo.</li></ol>
+    <ol><li>Abre esta misma página en Safari.</li><li>Toca Compartir.</li><li>Elige Añadir a pantalla de inicio, activa Abrir como app web si aparece, y confirma.</li><li>Abre el icono y gira el dispositivo.</li></ol>
     <p>En Android o Chrome de computadora, busca Instalar aplicación o Añadir a pantalla de inicio en el menú del navegador.</p>
   </div>
   <form method="dialog" class="row"><button class="primary">Cerrar</button></form>
@@ -85,7 +75,7 @@ const player = $('player'), status = $('status'), options = $('options');
 const gameURL = player.dataset.src;
 let timer, installPrompt;
 function showOptions(install = false) {
-  $('dialog-title').textContent = install ? 'Añadir a pantalla de inicio' : 'Ayuda y opciones';
+  $('dialog-title').textContent = install ? 'Añadir a pantalla de inicio' : 'Opciones del juego';
   $('help-content').hidden = install;
   $('install-content').hidden = !install;
   if (!options.open) options.showModal();
@@ -114,7 +104,7 @@ $('install').addEventListener('click', async () => {
   else showOptions(true);
 });
 function fullscreenElement(){ return document.fullscreenElement || document.webkitFullscreenElement; }
-function updateFullscreen(){ const active=!!fullscreenElement(); $('fullscreen').setAttribute('aria-label', active ? 'Salir de pantalla completa' : 'Pantalla completa'); $('fullscreen').querySelector('.label').textContent=active?'Salir de pantalla completa':'Pantalla completa'; }
+function updateFullscreen(){ const active=!!fullscreenElement(); const button=$('fullscreen'); const label=active?'Salir de pantalla completa':'Pantalla completa'; button.setAttribute('aria-label',label); button.title=label; button.textContent=active?'↙':'⛶'; }
 $('fullscreen').addEventListener('click', async () => {
   try {
     if (fullscreenElement()) {
