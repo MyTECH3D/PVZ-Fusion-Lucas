@@ -1,0 +1,25 @@
+{
+  "id": "./",
+  "name": "PVZ Fusión Online — De Lucas",
+  "short_name": "Fusión Online",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#101610",
+  "theme_color": "#101610",
+  "icons": [
+    {
+      "src": "../icon.png",
+      "sizes": "256x256",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "../icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
